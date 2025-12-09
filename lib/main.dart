@@ -1,154 +1,38 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+import 'package:flutter/services.dart';
+import 'screens/home_screen.dart';
 
 void main() {
-  runApp(MyApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Youtube Player',
+      title: '聽歌學日文',
       theme: ThemeData(
-        appBarTheme: AppBarTheme(
-          color: Colors.grey[850],
-          textTheme: TextTheme(
-            title: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-              fontSize: 24.0,
-            ),
-          ),
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFFE94560),
+          brightness: Brightness.dark,
         ),
-        iconTheme: IconThemeData(
-          color: Colors.grey[850],
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF16213E),
+          foregroundColor: Colors.white,
+          elevation: 0,
         ),
+        scaffoldBackgroundColor: const Color(0xFF1A1A2E),
       ),
-      home: MyHomePage(),
-    );
-  }
-}
-
-/// Homepage
-class MyHomePage extends StatefulWidget {
-  @override
-  _MyHomePageState createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  YoutubePlayerController _controller;
-  YoutubeMetaData _videoMetaData;
-  bool _muted = false;
-  bool _isPlayerReady = false;
-  int count = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = YoutubePlayerController(
-      initialVideoId: 'ZgYm09cRnxo',
-      flags: YoutubePlayerFlags(
-        autoPlay: false,
-        disableDragSeek: false,
-        forceHideAnnotation: true,
-      ),
-    )..addListener(listener);
-    _videoMetaData = YoutubeMetaData();
-  }
-
-  void listener() {
-    if (_isPlayerReady && !_controller.value.isFullScreen) {
-      setState(() {
-        _videoMetaData = _controller.metadata;
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Widget _buildButtonSection() {
-    return Container(
-      margin: EdgeInsets.all(16.0),
-      color: Colors.white,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: <Widget>[
-          IconButton(
-            icon: Icon(
-              _controller.value.isPlaying ? Icons.pause : Icons.play_arrow,
-            ),
-            onPressed: _isPlayerReady
-                ? () {
-                    _controller.value.isPlaying
-                        ? _controller.pause()
-                        : _controller.play();
-                    setState(() {});
-                  }
-                : null,
-          ),
-          IconButton(
-            icon: Icon(_muted ? Icons.volume_off : Icons.volume_up),
-            onPressed: _isPlayerReady
-                ? () {
-                    _muted ? _controller.unMute() : _controller.mute();
-                    setState(() {
-                      _muted = !_muted;
-                    });
-                  }
-                : null,
-          ),
-          FullScreenButton(
-            controller: _controller,
-            color:  Colors.grey[850],
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.grey[850],
-      appBar: AppBar(
-        title: Text(
-          'Youtube Player Flutter',
-          style: TextStyle(color: Colors.white),
-        ),
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            YoutubePlayer(
-              progressColors: ProgressBarColors(playedColor: Colors.red, backgroundColor: Colors.red, bufferedColor: Colors.red, handleColor: Colors.red),
-              controller: _controller,
-              showVideoProgressIndicator: true,
-              progressIndicatorColor: Colors.grey,
-              onReady: () {
-                setState(() {
-                  _isPlayerReady = true;
-                });
-              },
-            ),
-            Padding(
-              padding: EdgeInsets.all(16.0),
-              child: Text(
-                _videoMetaData.title,
-                style: TextStyle(color: Colors.white, fontSize: 20.0),
-              ),
-            ),
-            _buildButtonSection()
-          ],
-        ),
-      ),
+      home: const HomeScreen(),
     );
   }
 }
